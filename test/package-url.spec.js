@@ -359,13 +359,13 @@ describe('PackageURL', function () {
         })
 
         it('should round-trip percent signs in qualifier values', () => {
-            for (const value of [
-                '100%',
-                '%GG',
-                'https://example.org/archive%FF.tar.gz',
-                'https://example.org/archive%20name.tar.gz',
-                '%25',
-                'a+b&c=d#e'
+            for (const [key, value] of [
+                ['file_name', 'archive100%.zip'],
+                ['file_name', '%GG.zip'],
+                ['download_url', 'https://example.org/archive%FF.tar.gz'],
+                ['download_url', 'https://example.org/archive%20name.tar.gz'],
+                ['file_name', '%25.zip'],
+                ['file_name', 'a+b&c=d#e.zip']
             ]) {
                 const purl = new PackageURL(
                     'generic',
@@ -373,7 +373,7 @@ describe('PackageURL', function () {
                     'example',
                     '1',
                     {
-                        download_url: value,
+                        [key]: value,
                         arch: 'arm64'
                     }
                 )
@@ -391,6 +391,21 @@ describe('PackageURL', function () {
                             `pkg:generic/example@1?x=${value}`
                         ),
                     /unable to decode "qualifiers" component/
+                )
+            }
+        })
+
+        it('should keep qualifier key and empty-value validation', () => {
+            const purl = PackageURL.fromString(
+                'pkg:generic/example@1?empty=&arch=arm64&'
+            )
+            assert.deepStrictEqual(purl.qualifiers, {
+                __proto__: null,
+                arch: 'arm64'
+            })
+            for (const query of ['%FF=value', '%GG=value']) {
+                assert.throws(() =>
+                    PackageURL.fromString(`pkg:generic/example@1?${query}`)
                 )
             }
         })
