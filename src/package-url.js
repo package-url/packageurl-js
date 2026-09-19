@@ -232,9 +232,9 @@ class PackageURL {
         let rawQualifiers
         const { searchParams } = url
         if (searchParams.size !== 0) {
-            searchParams.forEach(value =>
-                decodePurlComponent('qualifiers', value)
-            )
+            // URLSearchParams has already decoded the values. Validate the
+            // encoded query instead so literal percent signs stay literal.
+            decodePurlComponent('qualifiers', url.search.slice(1))
             // Split the remainder once from right on '?'.
             rawQualifiers = searchParams
         }
