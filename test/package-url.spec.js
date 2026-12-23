@@ -231,6 +231,29 @@ describe('PackageURL', function () {
             })
         })
 
+        it('qualifier keys must start with an ASCII letter', function () {
+            // per the purl spec: "A key shall start with an ASCII letter"
+            ;['', '1a', '_a', '-a', '.a'].forEach(key => {
+                assert.throws(
+                    () =>
+                        new PackageURL('type', undefined, 'name', undefined, {
+                            [key]: 'value'
+                        }),
+                    /cannot be empty|cannot start with a number|must start with an ASCII letter/,
+                    JSON.stringify(key)
+                )
+            })
+            ;['a', 'A', 'a1', 'a_b', 'a-b', 'a.b'].forEach(key => {
+                assert.doesNotThrow(
+                    () =>
+                        new PackageURL('type', undefined, 'name', undefined, {
+                            [key]: 'value'
+                        }),
+                    JSON.stringify(key)
+                )
+            })
+        })
+
         it('encode #', function () {
             /* The # is a delimiter between url and subpath. */
             const purl = new PackageURL(

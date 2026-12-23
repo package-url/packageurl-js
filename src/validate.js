@@ -49,8 +49,27 @@ function validateQualifiers(qualifiers, throws) {
 }
 
 function validateQualifierKey(key, throws) {
+    // A key cannot be empty.
+    if (key.length === 0) {
+        if (throws) {
+            throw new PurlError('qualifier key cannot be empty')
+        }
+        return false
+    }
     // A key cannot start with a number.
     if (!validateStartsWithoutNumber('qualifier', key, throws)) {
+        return false
+    }
+    // A key must start with an ASCII letter.
+    const first = key.charCodeAt(0)
+    const isAsciiLetter =
+        (first >= 65 && first <= 90) || (first >= 97 && first <= 122)
+    if (!isAsciiLetter) {
+        if (throws) {
+            throw new PurlError(
+                `qualifier "${key}" must start with an ASCII letter`
+            )
+        }
         return false
     }
     // The key must be composed only of ASCII letters and numbers,
